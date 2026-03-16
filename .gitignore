@@ -122,6 +122,9 @@ ENV/
 env.bak/
 venv.bak/
 
+# Local Storage
+history.json
+credentials.json
 # Spyder project settings
 .spyderproject
 .spyproject
