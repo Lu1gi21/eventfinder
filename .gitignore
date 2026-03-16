@@ -125,6 +125,7 @@ venv.bak/
 # Local Storage
 history.json
 credentials.json
+token.pickle
 # Spyder project settings
 .spyderproject
 .spyproject

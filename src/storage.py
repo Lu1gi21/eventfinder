@@ -28,28 +28,26 @@ class EventStorage:
             print(f"Error saving history file: {e}")
 
     def is_already_notified(self, event, market_name=None):
-        """Checks if an event has already been notified based on URL or name, date, and optionally market name."""
+        """Checks if an event has already been notified primarily based on URL."""
         event_url = event.get('url')
         event_name = event.get('name')
-        event_date = event.get('date')
+
+        if not event_url and not event_name:
+            return False
 
         for stored_event in self.history:
-            # Check by URL first (most reliable if it exists)
-            url_match = event_url and stored_event.get('url') == event_url
-            name_date_match = (stored_event.get('name') == event_name and 
-                              stored_event.get('date') == event_date)
-            
-            if url_match or name_date_match:
-                # If market_name is provided, also check for market match
-                if market_name:
-                    if stored_event.get('target_market') == market_name:
-                        return True
-                    # If the stored event doesn't have a target_market (legacy), 
-                    # we treat it as a general match and consider it already notified 
-                    # to avoid spamming existing users after the upgrade.
-                    elif 'target_market' not in stored_event:
-                        return True
-                else:
+            # Check by URL first (most reliable)
+            if event_url and stored_event.get('url') == event_url:
+                if not market_name or stored_event.get('target_market') == market_name:
+                    return True
+                if 'target_market' not in stored_event:
+                    return True
+
+            # Fallback to name if URL is missing
+            elif not event_url and event_name and stored_event.get('name') == event_name:
+                if not market_name or stored_event.get('target_market') == market_name:
+                    return True
+                if 'target_market' not in stored_event:
                     return True
         
         return False

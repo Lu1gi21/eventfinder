@@ -51,37 +51,33 @@ class CalendarManager:
             description = f"{event_data.get('rationale', '')}\n\nURL: {event_data.get('url', '')}"
             location = event_data.get('location', '')
             
-            # We'll default to today if date is missing or unparseable for now, 
-            # but ideally Gemini provides a good string.
-            date_str = event_data.get('date', '')
+            # We'll default to today if date is missing or unparseable.
+            # If date is TBD, we set it to today but add a big note.
+            date_str = event_data.get('date', '').upper()
+            is_tbd = "TBD" in date_str or not date_str or date_str == "UNKNOWN"
             
-            # Simple heuristic for "Next 3 months" - if we can't parse it, we'll just note it in description
-            # and maybe set it for a default time if we must.
-            # For now, let's just create it as an "all-day" event if possible.
+            # Default to today in YYYY-MM-DD format
+            today = datetime.date.today().strftime('%Y-%m-%d')
+            final_date = today
+
+            if not is_tbd and len(date_str) == 10 and date_str.count('-') == 2:
+                final_date = date_str
             
-            # Note: Google Calendar API requires ISO format. 
-            # Since Gemini returns natural language dates, we might need to parse them.
-            # For this MVP, I'll use a placeholder or try a simple parse.
+            tbd_note = " [DATE TBD - PLEASE VERIFY]" if is_tbd else ""
             
             event = {
-              'summary': event_name,
+              'summary': f"{event_name}{tbd_note}",
               'location': location,
               'description': description,
               'start': {
-                'date': '2026-03-20', # Default placeholder for now
+                'date': final_date,
                 'timeZone': 'America/Chicago',
               },
               'end': {
-                'date': '2026-03-20',
+                'date': final_date,
                 'timeZone': 'America/Chicago',
               },
             }
-
-            # If Gemini gives something like "YYYY-MM-DD", we use it.
-            # Let's update the prompt in analyzer.py later to ensure this.
-            if len(date_str) == 10 and date_str.count('-') == 2:
-                event['start']['date'] = date_str
-                event['end']['date'] = date_str
 
             event = service.events().insert(calendarId='primary', body=event).execute()
             print(f"Event created: {event.get('htmlLink')}")
