@@ -28,12 +28,15 @@ class QueryGenerator:
         - Our Services: {', '.join(SERVICES)}.
         - Current Date: {current_date} (Search for events in current month and year, and the next 2 months).
 
+        search sites like: eventbrite, meetup, 10times, local chamber of commerce, industry association websites, and search.
+        
         Query Requirements:
-        1. Use advanced search operators where appropriate (e.g., site:eventbrite.com, site:meetup.com, intitle:).
+        1. Use advanced search operators where appropriate.
         2. Focus on "high-intent" events where owners of {', '.join(industries)} businesses gather.
         3. Include queries for specific {location} venues.
         4. Mix broad industry events with specific tech-buyer summits.
         5. Return ONLY a plain text list of queries, one per line. No numbering, no bullets.
+
         """
 
         try:
